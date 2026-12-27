@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JS Motors</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M13 37L17.5 25C18.6 22.2 21.3 20.5 24.3 20.5H39.7C42.7 20.5 45.4 22.2 46.5 25L51 37' stroke='%23facc15' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M9 37H55V45C55 46.7 53.7 48 52 48H12C10.3 48 9 46.7 9 45V37Z' fill='%231e293b' stroke='%23eab308' stroke-width='2.5'/%3E%3Ccircle cx='19' cy='48' r='5.5' fill='%230f172a' stroke='%23facc15' stroke-width='2.8'/%3E%3Ccircle cx='45' cy='48' r='5.5' fill='%230f172a' stroke='%23facc15' stroke-width='2.8'/%3E%3C/svg%3E">
+
+    <style>
+        :root {
+            --bg: #eef2f6;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --muted: #475569;
+            --border: #e2e8f0;
+            --primary: #0f172a;
+            --primary-hover: #1e293b;
+            --accent: #1d4ed8;
+            --gold: #eab308;
+            --gold-deep: #b45309;
+            --gold-soft: rgba(234, 179, 8, 0.14);
+            --gold-border: rgba(217, 119, 6, 0.35);
+            --whatsapp: #16a34a;
+            --whatsapp-hover: #15803d;
+            --warning-bg: #fef3c7;
+            --warning-text: #92400e;
+            --warning-border: #fcd34d;
+            --danger: #b91c1c;
+            --radius: 15px;
+            --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+            background:
+                radial-gradient(circle at top right, rgba(234, 179, 8, 0.08), transparent 36%),
+                radial-gradient(circle at top left, rgba(37, 99, 235, 0.07), transparent 40%),
+                var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        header {
+            background: linear-gradient(135deg, #090d16 0%, #111827 55%, #1e293b 100%);
+            color: #ffffff;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            border-bottom: 1px solid rgba(234, 179, 8, 0.28);
+            box-shadow: 0 4px 16px rgba(2, 6, 23, 0.22);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-marca {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(234, 179, 8, 0.45);
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        .brand-texto {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-title {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .brand-title span.detalhe-ouro {
+            color: #facc15;
+        }
+
+        .brand-sub {
+            font-size: 12px;
+            color: #cbd5e1;
+        }
+
+        .btn-menu {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(234, 179, 8, 0.35);
+            color: #f8fafc;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 20px;
+            line-height: 1;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .btn-menu:hover {
+            background: rgba(234, 179, 8, 0.14);
+            border-color: rgba(250, 204, 21, 0.65);
+        }
+
+        .banner-perfil-carros {
+            position: relative;
+            overflow: hidden;
+            background: #0b101b;
+            border-bottom: 1px solid rgba(234, 179, 8, 0.32);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            padding: 0;
+        }
+
+        .foto-lado-banner {
+            position: relative;
+            z-index: 1;
+            height: 156px;
+            border-radius: 0;
+            overflow: hidden;
+            border: none;
+            background: #1e293b;
+        }
+
+        .foto-lado-banner.esquerda {
+            border-right: 1px solid rgba(250, 204, 21, 0.35);
+        }
+
+        .foto-lado-banner img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            opacity: 0.94;
+        }
+
+        .foto-lado-banner.direita img {
+            transform: scaleX(-1);
+        }
+
+        @media (max-width: 640px) {
+            .foto-lado-banner {
+                height: 108px;
+            }
+        }
+
+        .overlay-menu {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.48);
+            backdrop-filter: blur(2px);
+            z-index: 50;
+            display: none;
+        }
+
+        .overlay-menu.aberto {
+            display: block;
+        }
+
+        .painel-menu {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: min(340px, 90vw);
+            height: 100vh;
+            background: var(--surface);
+            z-index: 60;
+            padding: 20px;
+            box-shadow: -8px 0 24px rgba(15, 23, 42, 0.16);
+            transform: translateX(100%);
+            transition: transform 0.25s ease;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .painel-menu.aberto {
+            transform: translateX(0);
+        }
+
+        .menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+        }
+
+        .menu-header h2 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .btn-fechar-menu {
+            background: #f1f5f9;
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 8px;
+            padding: 6px 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .menu-bloco {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .menu-bloco h3 {
+            margin: 0;
+            font-size: 15px;
+            color: var(--text);
+        }
+
+        .menu-bloco p {
+            margin: 0;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .btn-menu-acao {
+            width: 100%;
+            text-align: left;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #ffffff;
+            color: var(--text);
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .btn-menu-acao:hover {
+            background: #f1f5f9;
+            border-color: var(--gold-border);
+        }
+
+        .link-ligar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 14px;
+            background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .link-ligar:hover {
+            background: #1e3a8a;
+        }
+
+        main {
+            padding: 20px 16px 40px;
+        }
+
+        .abas-principais {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .btn-aba {
+            padding: 10px 16px;
+            border-radius: 11px;
+            border: 1px solid #cbd5e1;
+            background: var(--surface);
+            color: var(--text);
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-aba:hover {
+            border-color: var(--gold-border);
+        }
+
+        .btn-aba.ativa {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #ffffff;
+            border-color: rgba(234, 179, 8, 0.55);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+        }
+
+        .contador-aba {
+            background: var(--gold-soft);
+            color: var(--gold-deep);
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .btn-aba.ativa .contador-aba {
+            background: rgba(250, 204, 21, 0.2);
+            color: #fde047;
+        }
+
+        .barra-filtros {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-top: 3px solid rgba(234, 179, 8, 0.65);
+            border-radius: var(--radius);
+            padding: 14px;
+            box-shadow: var(--shadow);
+            margin-bottom: 18px;
+            display: grid;
+            gap: 12px;
+        }
+
+        .linha-topo-filtros {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        #pesquisa-carro {
+            flex: 1;
+            min-width: 220px;
+            padding: 10px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        #pesquisa-carro:focus {
+            border-color: var(--gold-deep);
+            box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.18);
+        }
+
+        #ordenar-carros {
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 14px;
+            background: #ffffff;
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        section[aria-label="Filtros rápidos"] {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        section[aria-label="Filtros rápidos"] button {
+            padding: 7px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 999px;
+            background-color: #ffffff;
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        section[aria-label="Filtros rápidos"] button:hover {
+            background-color: #f8fafc;
+            border-color: var(--gold-border);
+        }
+
+        section[aria-label="Filtros rápidos"] button.ativo {
+            background-color: var(--primary);
+            color: #fef08a;
+            border-color: rgba(234, 179, 8, 0.6);
+        }
+
+        .barra-gestao-topo {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 14px;
+        }
+
+        #btn-modo-gestao {
+            padding: 8px 14px;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .grelha-viaturas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+            gap: 20px;
+        }
+
+        .grelha-viaturas.modo-foco {
+            grid-template-columns: minmax(280px, 540px);
+            justify-content: center;
+        }
+
+        body.vista-compacta .grelha-viaturas:not(.modo-foco) {
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+        }
+
+        .barra-foco {
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #78350f;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+
+        .barra-foco.ativa {
+            display: flex;
+        }
+
+        .btn-voltar-catalogo {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid #b45309;
+            background: #0f172a;
+            color: #facc15;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        article.cartao-carro {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+
+        article.cartao-carro:hover {
+            transform: translateY(-2px);
+            border-color: var(--gold-border);
+            box-shadow: 0 12px 26px rgba(15, 23, 42, 0.09);
+        }
+
+        .galeria-wrap {
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        .foto-carro {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            border-radius: 11px;
+            display: block;
+            background: #e2e8f0;
+        }
+
+        .badge-destaque {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(15, 23, 42, 0.9);
+            color: #facc15;
+            border: 1px solid rgba(250, 204, 21, 0.45);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            letter-spacing: 0.02em;
+        }
+
+        .controles-galeria {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .controles-galeria button {
+            padding: 5px 10px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: var(--text);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .controles-galeria button:hover:not(:disabled) {
+            border-color: var(--gold-border);
+        }
+
+        .controles-galeria button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        article.cartao-carro h2 {
+            margin: 0 0 4px;
+            font-size: 19px;
+            color: var(--text);
+        }
+
+        .meta-carro {
+            margin: 0 0 6px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .localizacao-carro {
+            margin: 4px 0 8px;
+            font-size: 13px;
+            color: #334155;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 5px 9px;
+            border-radius: 8px;
+            display: inline-block;
+            width: fit-content;
+        }
+
+        .preco-carro {
+            margin: 4px 0 12px;
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text);
+            border-left: 3px solid var(--gold);
+            padding-left: 9px;
+        }
+
+        .acoes-carro {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: auto;
+        }
+
+        .btn-detalhes {
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: var(--text);
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .btn-detalhes:hover {
+            background: #fffbeb;
+            border-color: var(--gold-border);
+        }
+
+        .btn-whatsapp {
+            flex: 1;
+            text-align: center;
+            display: inline-block;
+            padding: 10px 14px;
+            background-color: var(--whatsapp);
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 13px;
+            transition: background 0.15s;
+        }
+
+        .btn-whatsapp:hover {
+            background-color: var(--whatsapp-hover);
+        }
+
+        .detalhes-carro {
+            display: none;
+            margin-top: 10px;
+            padding: 10px 12px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 13px;
+            color: #334155;
+        }
+
+        .detalhes-carro p {
+            margin: 0 0 6px;
+        }
+
+        .detalhes-carro p:last-child {
+            margin-bottom: 0;
+        }
+
+        .secao-card {
+            margin-top: 28px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px;
+            box-shadow: var(--shadow);
+        }
+
+        .secao-card h2 {
+            margin: 0 0 12px;
+            font-size: 18px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 24px 16px;
+            font-size: 13px;
+            color: #64748b;
+            border-top: 1px solid rgba(234, 179, 8, 0.22);
+        }
+
+        @media (min-width: 600px) {
+            .banner-perfil-carros,
+            main,
+            footer {
+                max-width: 1040px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .banner-perfil-carros {
+                margin-top: 16px;
+                border-radius: 16px;
+                border: 1px solid rgba(234, 179, 8, 0.35);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand">
+            <div class="logo-marca" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M13 37L17.5 25C18.6 22.2 21.3 20.5 24.3 20.5H39.7C42.7 20.5 45.4 22.2 46.5 25L51 37" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M9 37H55V45C55 46.7 53.7 48 52 48H12C10.3 48 9 46.7 9 45V37Z" fill="#1e293b" stroke="#eab308" stroke-width="2.5"/>
+                    <circle cx="19" cy="48" r="5.5" fill="#0f172a" stroke="#facc15" stroke-width="2.8"/>
+                    <circle cx="45" cy="48" r="5.5" fill="#0f172a" stroke="#facc15" stroke-width="2.8"/>
+                </svg>
+            </div>
+            <div class="brand-texto">
+                <span class="brand-title">JS <span class="detalhe-ouro">Motors</span></span>
+                <span class="brand-sub">Catálogo de viaturas selecionadas</span>
+            </div>
+        </div>
+        <button type="button" class="btn-menu" id="btn-abrir-menu" aria-label="Abrir menu">☰</button>
+    </header>
+
+    <section class="banner-perfil-carros" aria-label="Destaque JS Motors">
+        <div class="foto-lado-banner esquerda">
+            <img id="img-banner-esq" src="imagens/corolla.jpg" alt="Toyota Corolla em destaque">
+        </div>
+
+        <div class="foto-lado-banner direita">
+            <img id="img-banner-dir" src="imagens/tucson.jpg" alt="Hyundai Tucson em destaque">
+        </div>
+    </section>
+
+    <div class="overlay-menu" id="overlay-menu"></div>
+    <aside class="painel-menu" id="painel-menu" aria-label="Menu de definições e suporte">
+        <div class="menu-header">
+            <h2>Menu</h2>
+            <button type="button" class="btn-fechar-menu" id="btn-fechar-menu">Fechar</button>
+        </div>
+
+        <div class="menu-bloco">
+            <h3>Definições</h3>
+            <p>Ajusta a visualização do catálogo neste dispositivo.</p>
+            <button type="button" class="btn-menu-acao" id="btn-alternar-vista">Alternar vista compacta</button>
+            <button type="button" class="btn-menu-acao" id="btn-limpar-filtros">Limpar pesquisa e filtros</button>
+        </div>
+
+        <div class="menu-bloco">
+            <h3>Suporte e Ajuda</h3>
+            <p>Precisas de ajuda para escolher uma viatura, confirmar disponibilidade ou agendar uma visita?</p>
+            <a class="link-ligar" href="tel:+244900000000">Ligar agora: +244 900 000 000</a>
+            <p style="font-size: 12px;">Horário de atendimento: Segunda a Sábado, 08:00 – 18:00.</p>
+        </div>
+    </aside>
+
+    <main>
+        <nav class="abas-principais" aria-label="Abas de viaturas">
+            <button type="button" class="btn-aba ativa" data-aba="disponiveis">
+                Disponíveis <span class="contador-aba" id="cont-disponiveis">0</span>
+            </button>
+            <button type="button" class="btn-aba" data-aba="reservados">
+                Reservados <span class="contador-aba" id="cont-reservados">0</span>
+            </button>
+            <button type="button" class="btn-aba" data-aba="vendidos">
+                Vendidos <span class="contador-aba" id="cont-vendidos">0</span>
+            </button>
+        </nav>
+
+        <div class="barra-filtros" id="barra-filtros">
+            <div class="linha-topo-filtros">
+                <input
+                    type="search"
+                    id="pesquisa-carro"
+                    placeholder="Pesquisar carro (marca, modelo, ano, localização...)"
+                    aria-label="Pesquisar carro"
+                />
+                <select id="ordenar-carros" aria-label="Ordenar viaturas">
+                    <option value="padrao">Ordenar: Padrão</option>
+                    <option value="menor-preco">Menor preço</option>
+                    <option value="maior-preco">Maior preço</option>
+                    <option value="mais-vendidos">Mais vendidos / populares</option>
+                </select>
+            </div>
+
+            <section aria-label="Filtros rápidos">
+                <button type="button" class="ativo">Todos</button>
+                <button type="button">SUV</button>
+                <button type="button">Sedan</button>
+                <button type="button">Hatch</button>
+                <button type="button">Mais vendidos</button>
+            </section>
+        </div>
+
+        <div class="barra-gestao-topo">
+            <button type="button" id="btn-modo-gestao">
+                Ativar Modo Gestão
+            </button>
+        </div>
+
+        <div class="barra-foco" id="barra-foco">
+            <span id="texto-foco">A visualizar viatura selecionada</span>
+            <button type="button" class="btn-voltar-catalogo" id="btn-voltar-catalogo">Voltar ao catálogo</button>
+        </div>
+
+        <section class="grelha-viaturas" id="grelha-viaturas" aria-label="Viaturas da aba selecionada"></section>
+
+        <section class="secao-card" id="secao-contactos" aria-label="Registo de contactos" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <h2 style="margin: 0;">Registo de contactos (WhatsApp)</h2>
+                <button type="button" id="limpar-leads" style="padding: 6px 12px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 8px; cursor: pointer; font-weight: 600;">
+                    Limpar lista
+                </button>
+            </div>
+            <p id="resumo-leads" style="margin: 8px 0 12px; color: #475569; font-size: 14px;">Total de cliques: 0</p>
+            <div id="lista-leads" style="display: grid; gap: 8px;"></div>
+        </section>
+    </main>
+
+    <footer>
+        <p><strong>JS Motors</strong> &middot; Qualidade, transparência e atendimento direto</p>
+    </footer>
+
+    <script>
+        const grelhaViaturas = document.getElementById("grelha-viaturas");
+        const inputPesquisa = document.getElementById("pesquisa-carro");
+        const selectOrdenar = document.getElementById("ordenar-carros");
+        const botoesFiltro = document.querySelectorAll('section[aria-label="Filtros rápidos"] button');
+        const botoesAba = document.querySelectorAll(".btn-aba");
+        const barraFiltros = document.getElementById("barra-filtros");
+        const barraFoco = document.getElementById("barra-foco");
+        const textoFoco = document.getElementById("texto-foco");
+        const btnVoltarCatalogo = document.getElementById("btn-voltar-catalogo");
+
+        const contDisponiveisEl = document.getElementById("cont-disponiveis");
+        const contReservadosEl = document.getElementById("cont-reservados");
+        const contVendidosEl = document.getElementById("cont-vendidos");
+
+        const btnAbrirMenu = document.getElementById("btn-abrir-menu");
+        const btnFecharMenu = document.getElementById("btn-fechar-menu");
+        const overlayMenu = document.getElementById("overlay-menu");
+        const painelMenu = document.getElementById("painel-menu");
+        const btnAlternarVista = document.getElementById("btn-alternar-vista");
+        const btnLimparFiltros = document.getElementById("btn-limpar-filtros");
+
+        function abrirMenu() {
+            overlayMenu.classList.add("aberto");
+            painelMenu.classList.add("aberto");
+        }
+
+        function fecharMenu() {
+            overlayMenu.classList.remove("aberto");
+            painelMenu.classList.remove("aberto");
+        }
+
+        if (btnAbrirMenu) btnAbrirMenu.addEventListener("click", abrirMenu);
+        if (btnFecharMenu) btnFecharMenu.addEventListener("click", fecharMenu);
+        if (overlayMenu) overlayMenu.addEventListener("click", fecharMenu);
+
+        if (btnAlternarVista) {
+            btnAlternarVista.addEventListener("click", () => {
+                const compacta = document.body.classList.toggle("vista-compacta");
+                btnAlternarVista.textContent = compacta ? "Voltar à vista normal" : "Alternar vista compacta";
+                fecharMenu();
+            });
+        }
+
+        if (btnLimparFiltros) {
+            btnLimparFiltros.addEventListener("click", () => {
+                if (inputPesquisa) inputPesquisa.value = "";
+                if (selectOrdenar) selectOrdenar.value = "padrao";
+                categoriaSelecionada = "Todos";
+                carroFocadoId = null;
+                botoesFiltro.forEach((b) => b.classList.toggle("ativo", b.textContent.trim() === "Todos"));
+                filtrarCarros();
+                fecharMenu();
+            });
+        }
+
+        let listaCarros = [];
+        let categoriaSelecionada = "Todos";
+        let abaAtiva = "disponiveis";
+        let carroFocadoId = null;
+        let estadosNuvem = {};
+
+        function extrairValorNumericoPreco(preco) {
+            if (typeof preco === "number") return preco;
+            const limpo = String(preco || "").replace(/[^\d]/g, "");
+            return limpo ? Number(limpo) : 0;
+        }
+
+        function contarCliquesModelo(modelo) {
+            const leads = obterLeads();
+            return leads.filter((l) => l.modelo === modelo).length;
+        }
+
+        function carroEhMaisVendido(carro) {
+            if (carro.maisVendido === true || carro.destaque === true) return true;
+            return contarCliquesModelo(carro.modelo) > 0;
+        }
+
+        function atualizarContadoresAbas() {
+            let disp = 0;
+            let res = 0;
+            let vend = 0;
+
+            listaCarros.forEach((carro) => {
+                const { estado } = obterEstadoAtualCarro(carro);
+                if (estado === "vendido") vend++;
+                else if (estado === "reservado") res++;
+                else disp++;
+            });
+
+            if (contDisponiveisEl) contDisponiveisEl.textContent = String(disp);
+            if (contReservadosEl) contReservadosEl.textContent = String(res);
+            if (contVendidosEl) contVendidosEl.textContent = String(vend);
+        }
+
+        function filtrarCarros() {
+            atualizarContadoresAbas();
+
+            const termo = inputPesquisa ? inputPesquisa.value.trim().toLowerCase() : "";
+            const ordem = selectOrdenar ? selectOrdenar.value : "padrao";
+
+            let resultado = listaCarros.filter((carro) => {
+                const { estado } = obterEstadoAtualCarro(carro);
+                if (abaAtiva === "disponiveis") return estado === "disponivel";
+                if (abaAtiva === "reservados") return estado === "reservado";
+                if (abaAtiva === "vendidos") return estado === "vendido";
+                return true;
+            });
+
+            resultado = resultado.filter((carro) => {
+                const bateCategoria =
+                    categoriaSelecionada === "Todos" ||
+                    (categoriaSelecionada === "Mais vendidos" && carroEhMaisVendido(carro)) ||
+                    (carro.categoria &&
+                        carro.categoria.toLowerCase() === categoriaSelecionada.toLowerCase());
+
+                const camposTexto = [
+                    carro.marca,
+                    carro.modelo,
+                    carro.ano,
+                    carro.categoria,
+                    carro.cambio,
+                    carro.combustivel,
+                    carro.cor,
+                    carro.localizacao,
+                    carro.descricao,
+                ]
+                    .filter(Boolean)
+                    .join(" ")
+                    .toLowerCase();
+
+                const batePesquisa = termo === "" || camposTexto.includes(termo);
+
+                return bateCategoria && batePesquisa;
+            });
+
+            if (ordem === "menor-preco") {
+                resultado.sort((a, b) => extrairValorNumericoPreco(a.preco) - extrairValorNumericoPreco(b.preco));
+            } else if (ordem === "maior-preco") {
+                resultado.sort((a, b) => extrairValorNumericoPreco(b.preco) - extrairValorNumericoPreco(a.preco));
+            } else if (ordem === "mais-vendidos") {
+                resultado.sort((a, b) => {
+                    const scoreA = (a.maisVendido ? 100 : 0) + contarCliquesModelo(a.modelo);
+                    const scoreB = (b.maisVendido ? 100 : 0) + contarCliquesModelo(b.modelo);
+                    return scoreB - scoreA;
+                });
+            }
+
+            if (carroFocadoId) {
+                const focado = resultado.filter((c) => obterIdCarro(c) === carroFocadoId);
+                if (focado.length > 0) {
+                    resultado = focado;
+                } else {
+                    carroFocadoId = null;
+                }
+            }
+
+            renderizarCartoesCarros(resultado);
+        }
+
+        botoesAba.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                abaAtiva = btn.dataset.aba;
+                carroFocadoId = null;
+                botoesAba.forEach((b) => b.classList.toggle("ativa", b === btn));
+                filtrarCarros();
+            });
+        });
+
+        if (btnVoltarCatalogo) {
+            btnVoltarCatalogo.addEventListener("click", () => {
+                carroFocadoId = null;
+                filtrarCarros();
+            });
+        }
+
+        botoesFiltro.forEach((botao) => {
+            botao.addEventListener("click", () => {
+                categoriaSelecionada = botao.textContent.trim();
+                carroFocadoId = null;
+                botoesFiltro.forEach((b) => b.classList.remove("ativo"));
+                botao.classList.add("ativo");
+                filtrarCarros();
+            });
+        });
+
+        if (inputPesquisa) {
+            inputPesquisa.addEventListener("input", () => {
+                carroFocadoId = null;
+                filtrarCarros();
+            });
+        }
+
+        if (selectOrdenar) {
+            selectOrdenar.addEventListener("change", filtrarCarros);
+        }
+
+        const CHAVE_ESTADOS = "estados_carros_loja";
+        const PRAZO_RESERVA_HORAS = 24;
+        const CHAVE_SECRETA_GESTAO = "gestao2026";
+        const CHAVE_PERSISTENCIA_GESTAO = "gestao_ativa_loja_carros";
+
+        function verificarAcessoGestaoInicial() {
+            const params = new URLSearchParams(window.location.search);
+            const chaveUrl = params.get("gestao");
+
+            if (chaveUrl === CHAVE_SECRETA_GESTAO) {
+                localStorage.setItem(CHAVE_PERSISTENCIA_GESTAO, "1");
+                return true;
+            }
+
+            return localStorage.getItem(CHAVE_PERSISTENCIA_GESTAO) === "1";
+        }
+
+        let modoGestao = verificarAcessoGestaoInicial();
+
+        const btnModoGestao = document.getElementById("btn-modo-gestao");
+        const secaoContactosEl = document.getElementById("secao-contactos");
+
+        function atualizarInterfaceGestao() {
+            if (btnModoGestao) {
+                btnModoGestao.style.display = modoGestao ? "inline-block" : "none";
+                btnModoGestao.textContent = modoGestao ? "Sair do Modo Gestão" : "Ativar Modo Gestão";
+                btnModoGestao.style.background = modoGestao ? "#0f172a" : "#fff";
+                btnModoGestao.style.color = modoGestao ? "#facc15" : "#0f172a";
+            }
+
+            if (secaoContactosEl) {
+                secaoContactosEl.style.display = modoGestao ? "block" : "none";
+            }
+        }
+
+        function obterIdCarro(carro) {
+            const bruto = String(carro.id ?? `${carro.modelo}-${carro.ano}`);
+            return bruto.replace(/[.#$/[\]]/g, "_");
+        }
+
+        function obterEstadosSalvos() {
+            try {
+                return JSON.parse(localStorage.getItem(CHAVE_ESTADOS)) || {};
+            } catch {
+                return {};
+            }
+        }
+
+        function guardarEstadosSalvos(estados) {
+            localStorage.setItem(CHAVE_ESTADOS, JSON.stringify(estados));
+        }
+
+        function obterEstadoAtualCarro(carro) {
+            const id = obterIdCarro(carro);
+            const estadosLocais = obterEstadosSalvos();
+            const fonteNuvem = estadosNuvem && estadosNuvem[id] ? estadosNuvem[id] : null;
+            let info = fonteNuvem || estadosLocais[id] || {
+                estado: carro.estado || "disponivel",
+                reservadoAte: carro.reservadoAte || null
+            };
+
+            if (info.estado === "reservado" && info.reservadoAte && Date.now() > info.reservadoAte) {
+                info = { estado: "disponivel", reservadoAte: null };
+                estadosLocais[id] = info;
+                guardarEstadosSalvos(estadosLocais);
+                if (typeof window.guardarEstadoCarroFirebase === "function") {
+                    window.guardarEstadoCarroFirebase(id, info);
+                }
+            }
+
+            return info;
+        }
+
+        function definirEstadoCarro(carro, novoEstado, horasReserva = PRAZO_RESERVA_HORAS) {
+            const id = obterIdCarro(carro);
+            const novaInfo = {
+                estado: novoEstado,
+                reservadoAte: novoEstado === "reservado" ? Date.now() + horasReserva * 60 * 60 * 1000 : null
+            };
+
+            const estadosLocais = obterEstadosSalvos();
+            estadosLocais[id] = novaInfo;
+            guardarEstadosSalvos(estadosLocais);
+
+            if (typeof window.guardarEstadoCarroFirebase === "function") {
+                window.guardarEstadoCarroFirebase(id, novaInfo);
+            }
+
+            carroFocadoId = null;
+            filtrarCarros();
+        }
+
+        window.sincronizarEstadosFirebase = function (dadosNuvem) {
+            estadosNuvem = dadosNuvem || {};
+            guardarEstadosSalvos(estadosNuvem);
+            filtrarCarros();
+        };
+
+        function formatarTempoRestante(reservadoAte) {
+            const diff = reservadoAte - Date.now();
+            if (diff <= 0) return "Reserva expirada";
+            const horas = Math.floor(diff / (1000 * 60 * 60));
+            const minutos = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            return `${horas}h ${minutos}m restantes`;
+        }
+
+        if (btnModoGestao) {
+            btnModoGestao.addEventListener("click", () => {
+                modoGestao = !modoGestao;
+                if (!modoGestao) {
+                    localStorage.removeItem(CHAVE_PERSISTENCIA_GESTAO);
+                }
+                atualizarInterfaceGestao();
+                filtrarCarros();
+            });
+        }
+
+        function renderizarCartoesCarros(carrosParaMostrar) {
+            grelhaViaturas.innerHTML = "";
+
+            const emFoco = Boolean(carroFocadoId && carrosParaMostrar.length === 1);
+            grelhaViaturas.classList.toggle("modo-foco", emFoco);
+            if (barraFiltros) barraFiltros.style.display = emFoco ? "none" : "grid";
+            if (barraFoco) {
+                barraFoco.classList.toggle("ativa", emFoco);
+                if (emFoco && textoFoco) {
+                    textoFoco.textContent = `A focar em: ${carrosParaMostrar[0].modelo} (${carrosParaMostrar[0].ano})`;
+                }
+            }
+
+            if (carrosParaMostrar.length === 0) {
+                const mensagensVazias = {
+                    disponiveis: "Não há viaturas disponíveis com estes critérios.",
+                    reservados: "Não há viaturas reservadas neste momento.",
+                    vendidos: "Ainda não há viaturas marcadas como vendidas."
+                };
+                grelhaViaturas.innerHTML = `<p style="color: #475569;">${mensagensVazias[abaAtiva] || "Nenhuma viatura encontrada."}</p>`;
+                return;
+            }
+
+            carrosParaMostrar.forEach((carro) => {
+                const infoEstado = obterEstadoAtualCarro(carro);
+                const estaReservado = infoEstado.estado === "reservado";
+                const estaVendido = infoEstado.estado === "vendido";
+                const idCarro = obterIdCarro(carro);
+
+                const textoWhatsapp = encodeURIComponent(
+                    estaVendido
+                        ? `Olá, vi o ${carro.modelo} (${carro.ano}) na JS Motors e queria saber se há viaturas semelhantes.`
+                        : `Olá, vi o ${carro.modelo} (${carro.ano}) na JS Motors.`
+                );
+
+                const fotos = Array.isArray(carro.imagens) && carro.imagens.length > 0
+                    ? carro.imagens
+                    : [carro.imagem].filter(Boolean);
+
+                const localizacao = carro.localizacao || "Luanda (sob consulta)";
+                const ehPopular = carroEhMaisVendido(carro);
+                let indiceFoto = 0;
+
+                const cartao = document.createElement("article");
+                cartao.className = "cartao-carro";
+                if (estaVendido) {
+                    cartao.style.background = "#f8fafc";
+                }
+
+                cartao.innerHTML = `
+                    <div class="galeria-wrap">
+                        <img class="foto-carro" src="${fotos[0] || ""}" alt="${carro.modelo}" style="${estaVendido ? "filter: grayscale(35%);" : ""}">
+                        ${estaVendido
+                            ? `<span class="badge-destaque" style="background: #b91c1c; color: #ffffff; border-color: rgba(254,202,202,0.5);">VENDIDO</span>`
+                            : ehPopular
+                                ? `<span class="badge-destaque">Popular</span>`
+                                : ""}
+                    </div>
+                    <div class="controles-galeria">
+                        <button type="button" class="btn-foto-ant">Anterior</button>
+                        <span class="contador-foto">1 / ${fotos.length || 1}</span>
+                        <button type="button" class="btn-foto-prox">Próxima</button>
+                    </div>
+                    <h2>${carro.modelo}</h2>
+                    <p class="meta-carro">${carro.ano} &middot; ${carro.categoria} &middot; ${carro.km || carro.quilometragem || ""} &middot; ${carro.cambio}</p>
+                    <p class="localizacao-carro">Localização: ${localizacao}</p>
+                    <p class="preco-carro">${carro.preco}</p>
+                    <div class="acoes-carro">
+                        <button type="button" class="btn-detalhes">${emFoco ? "Esconder detalhes" : "Ver detalhes"}</button>
+                        ${!estaVendido
+                            ? `<a class="btn-whatsapp" href="https://wa.me/${carro.whatsapp}?text=${textoWhatsapp}" target="_blank" rel="noopener noreferrer">
+                                ${estaReservado ? "Entrar na fila (WhatsApp)" : "Falar no WhatsApp"}
+                            </a>`
+                            : `<a class="btn-whatsapp" style="background: #334155;" href="https://wa.me/${carro.whatsapp}?text=${textoWhatsapp}" target="_blank" rel="noopener noreferrer">
+                                Consultar semelhantes
+                            </a>`}
+                    </div>
+                    <div class="detalhes-carro" style="display: ${emFoco ? "block" : "none"};">
+                        <p><strong>Localização:</strong> ${localizacao}</p>
+                        <p><strong>Combustível:</strong> ${carro.combustivel || "N/D"}</p>
+                        <p><strong>Cor:</strong> ${carro.cor || "N/D"}</p>
+                        <p>${carro.descricao || ""}</p>
+                    </div>
+                `;
+
+                const imgCarro = cartao.querySelector(".foto-carro");
+                const btnAnt = cartao.querySelector(".btn-foto-ant");
+                const btnProx = cartao.querySelector(".btn-foto-prox");
+                const contadorFoto = cartao.querySelector(".contador-foto");
+
+                function atualizarFoto() {
+                    if (fotos.length === 0) return;
+                    imgCarro.src = fotos[indiceFoto];
+                    contadorFoto.textContent = `${indiceFoto + 1} / ${fotos.length}`;
+                }
+
+                if (fotos.length <= 1) {
+                    btnAnt.disabled = true;
+                    btnProx.disabled = true;
+                } else {
+                    btnAnt.addEventListener("click", () => {
+                        indiceFoto = (indiceFoto - 1 + fotos.length) % fotos.length;
+                        atualizarFoto();
+                    });
+
+                    btnProx.addEventListener("click", () => {
+                        indiceFoto = (indiceFoto + 1) % fotos.length;
+                        atualizarFoto();
+                    });
+                }
+
+                const btnDetalhes = cartao.querySelector(".btn-detalhes");
+                const painelDetalhes = cartao.querySelector(".detalhes-carro");
+
+                btnDetalhes.addEventListener("click", () => {
+                    if (!emFoco) {
+                        carroFocadoId = idCarro;
+                        filtrarCarros();
+                    } else {
+                        const estaEscondido = painelDetalhes.style.display === "none";
+                        painelDetalhes.style.display = estaEscondido ? "block" : "none";
+                        btnDetalhes.textContent = estaEscondido ? "Esconder detalhes" : "Ver detalhes";
+                    }
+                });
+
+                const linkWhatsapp = cartao.querySelector('a[href^="https://wa.me/"]');
+                if (linkWhatsapp) {
+                    linkWhatsapp.addEventListener("click", () => {
+                        registarLead(carro);
+                    });
+                }
+
+                if (estaReservado) {
+                    const selo = document.createElement("div");
+                    selo.style.cssText = "background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; padding: 6px 10px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-bottom: 8px;";
+                    selo.textContent = `Reservado · ${formatarTempoRestante(infoEstado.reservadoAte)}`;
+                    cartao.prepend(selo);
+
+                    if (linkWhatsapp) {
+                        linkWhatsapp.style.background = "#d97706";
+                    }
+                }
+
+                if (modoGestao) {
+                    const barraGestao = document.createElement("div");
+                    barraGestao.style.cssText = "display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #cbd5e1;";
+                    barraGestao.innerHTML = `
+                        <button type="button" data-acao="disponivel" style="padding: 6px 9px; border-radius: 6px; border: 1px solid #16a34a; background: #f0fdf4; cursor: pointer; font-size: 12px; font-weight: 600;">Disponível</button>
+                        <button type="button" data-acao="reservado" style="padding: 6px 9px; border-radius: 6px; border: 1px solid #d97706; background: #fffbeb; cursor: pointer; font-size: 12px; font-weight: 600;">Reservar (${PRAZO_RESERVA_HORAS}h)</button>
+                        <button type="button" data-acao="vendido" style="padding: 6px 9px; border-radius: 6px; border: 1px solid #dc2626; background: #fef2f2; cursor: pointer; font-size: 12px; font-weight: 600;">Marcar Vendido</button>
+                    `;
+                    barraGestao.querySelector('[data-acao="disponivel"]').addEventListener("click", () => definirEstadoCarro(carro, "disponivel"));
+                    barraGestao.querySelector('[data-acao="reservado"]').addEventListener("click", () => definirEstadoCarro(carro, "reservado"));
+                    barraGestao.querySelector('[data-acao="vendido"]').addEventListener("click", () => definirEstadoCarro(carro, "vendido"));
+                    cartao.appendChild(barraGestao);
+                }
+
+                grelhaViaturas.appendChild(cartao);
+            });
+        }
+
+        const CHAVE_LEADS = "leads_loja_carros";
+        const listaLeadsEl = document.getElementById("lista-leads");
+        const resumoLeadsEl = document.getElementById("resumo-leads");
+        const btnLimparLeads = document.getElementById("limpar-leads");
+
+        function obterLeads() {
+            try {
+                return JSON.parse(localStorage.getItem(CHAVE_LEADS)) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function guardarLeads(leads) {
+            localStorage.setItem(CHAVE_LEADS, JSON.stringify(leads));
+        }
+
+        function registarLead(carro) {
+            const leads = obterLeads();
+            leads.unshift({
+                id: Date.now(),
+                modelo: carro.modelo || "Sem modelo",
+                ano: carro.ano || "",
+                preco: carro.preco || "",
+                data: new Date().toLocaleString("pt-PT"),
+                estado: "Contactou"
+            });
+            guardarLeads(leads);
+            renderizarLeads();
+        }
+
+        function renderizarLeads() {
+            if (!listaLeadsEl || !resumoLeadsEl) return;
+
+            const leads = obterLeads();
+            const fechados = leads.filter((l) => l.estado === "Cliente fechado").length;
+            resumoLeadsEl.textContent = `Total de cliques: ${leads.length} | Clientes fechados: ${fechados}`;
+
+            if (leads.length === 0) {
+                listaLeadsEl.innerHTML = '<p style="margin: 0; color: #64748b;">Ainda não há cliques registados.</p>';
+                return;
+            }
+
+            listaLeadsEl.innerHTML = "";
+            leads.forEach((lead) => {
+                const item = document.createElement("div");
+                item.style.cssText = "display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px;";
+
+                item.innerHTML = `
+                    <div>
+                        <strong>${lead.modelo}</strong> ${lead.ano ? `(${lead.ano})` : ""} &middot; ${lead.preco}
+                        <div style="font-size: 12px; color: #64748b;">Clique em: ${lead.data}</div>
+                    </div>
+                    <select style="padding: 6px 8px; border-radius: 8px; border: 1px solid #cbd5e1;">
+                        <option value="Contactou">Contactou</option>
+                        <option value="Em negociação">Em negociação</option>
+                        <option value="Cliente fechado">Cliente fechado</option>
+                        <option value="Sem resposta">Sem resposta</option>
+                    </select>
+                `;
+
+                const selectEstado = item.querySelector("select");
+                selectEstado.value = lead.estado;
+                selectEstado.addEventListener("change", () => {
+                    const atualizados = obterLeads().map((l) =>
+                        l.id === lead.id ? { ...l, estado: selectEstado.value } : l
+                    );
+                    guardarLeads(atualizados);
+                    renderizarLeads();
+                });
+
+                listaLeadsEl.appendChild(item);
+            });
+        }
+
+        if (btnLimparLeads) {
+            btnLimparLeads.addEventListener("click", () => {
+                guardarLeads([]);
+                renderizarLeads();
+            });
+        }
+
+        atualizarInterfaceGestao();
+        renderizarLeads();
+
+        fetch("carros.json")
+            .then((resposta) => resposta.json())
+            .then((carros) => {
+                listaCarros = carros;
+                filtrarCarros();
+            })
+            .catch((erro) => {
+                grelhaViaturas.innerHTML = "<p>Não foi possível carregar as viaturas.</p>";
+                console.error("Erro ao carregar carros.json:", erro);
+            });
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+        import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyB5bUymhEVIxRO57lRsbiyPHyuoZLiL-Yg",
+            authDomain: "loja-de-carros-12fbf.firebaseapp.com",
+            databaseURL: "https://loja-de-carros-12fbf-default-rtdb.firebaseio.com",
+            projectId: "loja-de-carros-12fbf",
+            storageBucket: "loja-de-carros-12fbf.firebasestorage.app",
+            messagingSenderId: "9441525216",
+            appId: "1:9441525216:web:6943f23595fb93bb7cff85",
+            measurementId: "G-XHX5ZYDE94"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        try {
+            getAnalytics(app);
+        } catch {
+            // Ignora caso o Analytics seja bloqueado em ambiente local
+        }
+
+        const db = getDatabase(app);
+        const estadosRef = ref(db, "estados_carros");
+
+        window.guardarEstadoCarroFirebase = function (idCarro, infoEstado) {
+            return set(ref(db, `estados_carros/${idCarro}`), {
+                estado: infoEstado.estado || "disponivel",
+                reservadoAte: infoEstado.reservadoAte || null
+            }).catch((erro) => {
+                console.error("Erro ao guardar estado no Firebase:", erro);
+            });
+        };
+
+        onValue(estadosRef, (snapshot) => {
+            const dados = snapshot.val() || {};
+            if (typeof window.sincronizarEstadosFirebase === "function") {
+                window.sincronizarEstadosFirebase(dados);
+            }
+        }, (erro) => {
+            console.error("Erro ao escutar Realtime Database:", erro);
+        });
+    </script>
+</body>
+</html>

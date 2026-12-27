@@ -1,0 +1,42 @@
+[
+    {
+        "id": 1,
+        "modelo": "Toyota Corolla",
+        "ano": 2021,
+        "categoria": "Sedan",
+        "preco": "12.500.000 Kz",
+        "km": "45.000 km",
+        "cambio": "Automático",
+        "combustivel": "Gasolina",
+        "cor": "Preta",
+        "descricao": "Viatura em excelente estado geral, revisões em dia e interior bem conservado.",
+        "imagem": "imagens/corolla.jpg",
+        "imagens": [
+            "imagens/corolla.jpg",
+            "imagens/corolla-interior.jpg",
+            "imagens/corolla-traseira.jpg"
+        ],
+        "whatsapp": "244927403700"
+
+    },
+    {
+        "id": 2,
+        "modelo": "Hyundai Tucson",
+        "ano": 2020,
+        "categoria": "SUV",
+        "preco": "15.800.000 Kz",
+        "km": "62.000 km",
+        "cambio": "Automático",
+        "combustivel": "Gasolina",
+        "cor": "Preto",
+        "descricao": "Espaçoso, confortável para cidade e estrada, com ar condicionado a funcionar perfeitamente.",
+        "imagem": "imagens/tucson.jpg",
+        "imagens": [
+            "imagens/tucson.jpg",
+            "imagens/tucson-interior.jpg",
+            "imagens/tucson-traseira.jpg"
+        ],
+        "whatsapp": "244927403700"
+
+    }
+]
